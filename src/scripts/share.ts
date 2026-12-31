@@ -1,5 +1,5 @@
 /**
- * Taking a post with you: share it, copy its link, save it as a PDF, or select a sentence
+ * Taking a post with you: save the file it was written in, share it, copy its link, save it as a PDF, or select a sentence
  * and copy it with a link that opens on it. Each button is in the page, hidden, and appears
  * only where the browser can do what it says.
  */
@@ -19,6 +19,26 @@ export async function copyFrom(button: HTMLElement, text: string): Promise<boole
 
 // Closing the share sheet rejects the promise; there is nothing to say about it.
 const share = (data: ShareData) => { navigator.share(data).catch(() => {}); };
+
+/**
+ * "Guardar el original (.md)" is a link that downloads the served file. With JS it gives the
+ * same bytes from the source text already in the page, so it works with no signal: the local
+ * copy does not keep the .md. If the text is not the file to the byte, the link does its job.
+ */
+export function offerOriginal(link: HTMLAnchorElement, text: string): void {
+  link.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const file = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    if (file.size !== Number(link.dataset.bytes)) return;
+    e.preventDefault();
+    const save = document.createElement('a');
+    save.href = URL.createObjectURL(file);
+    save.download = link.download;
+    save.click();
+    // The browser reads it after this turn; a phone may ask the reader first.
+    setTimeout(() => URL.revokeObjectURL(save.href), 60_000);
+  });
+}
 
 export function initShare(post: HTMLElement): void {
   const title = post.querySelector('h1')?.textContent ?? document.title;

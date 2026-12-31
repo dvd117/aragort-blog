@@ -23,6 +23,8 @@ const { current, minutes, postTitle, progress } = Astro.props;
     </a>
     {(minutes || progress) && (
       <span class="doc" aria-hidden="true">
+        <!-- The chapter being reached for on the line below (reading.ts). -->
+        <span class="doc-cap" data-cap><b></b> <span></span></span>
         {postTitle && <span class="doc-title">{postTitle}</span>}
         <span class="left" data-left>{minutes ? `quedan ${minutes} min` : ''}</span>
       </span>
@@ -63,13 +65,19 @@ const { current, minutes, postTitle, progress } = Astro.props;
   .doc-title { display: none; font: var(--title-weight) .9375rem/1.15 var(--display); letter-spacing: -.01em; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .site.reading .doc-title { display: block; animation: doc-in var(--dur-draw) var(--ease) both; }
   @keyframes doc-in { from { opacity: 0; transform: translateY(6px); } }
+  /* While a chapter's notch is pressed, focused or scrubbed, its number and title stand here
+     instead of the post's title, over the same minutes. Two lines are what the row holds. */
+  .doc-cap { display: none; }
+  .site.previewing .doc-title { display: none; }
+  .site.previewing .doc-cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 .8125rem/1.15 var(--ui); color: var(--fg); }
+  .doc-cap b { margin-right: .1rem; font: 600 .75rem/1 var(--mono); color: var(--hue); }
   .left { font: 500 .8125rem/1 var(--ui); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .site.reading .left { font-size: .75rem; }
   /* The post's Formato/Markdown toggle, with one segment: a pill on a panel that raises
      while "Sobre mí" is open or is the page you are on. "Escritos" is gone from here --
      the wordmark is already the way home, and on the landing the tab only repeated the
      title under it. No transition: the tab swaps the way the toggle's buttons do, at once. */
-  nav { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--panel); flex: none; }
+  nav { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--ctl); border-radius: var(--r); background: var(--panel); flex: none; }
   nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 .7rem; border-radius: var(--r-in); text-decoration: none; color: var(--fg-2); font-size: .9375rem; white-space: nowrap; }
   nav a:hover { color: var(--fg); }
   nav a[aria-current="page"], nav a[aria-expanded="true"] { color: var(--fg); background: var(--bg); box-shadow: 0 0 0 1px var(--rule); }
@@ -101,13 +109,13 @@ const { current, minutes, postTitle, progress } = Astro.props;
   }
   /* Reading on a phone the header carries the post's title, and the name does step aside. */
   @media (max-width: 519px) {
-    .site.reading .name { position: absolute; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .site:is(.reading, .previewing) .name { position: absolute; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* With the name out of the flow the brand holds only the mark, and `flex: 0 1 auto`
        plus `min-width: 0` let it shrink to 16px -- narrower than the 38px mark, which is
        `flex: none` and so kept its size and hung out of its own box. The title was then
        laid out against that 16px and started on top of the mark. The brand is the mark
        here and nothing else, so it does not shrink. */
-    .site.reading .brand { flex: none; }
+    .site:is(.reading, .previewing) .brand { flex: none; }
   }
   /* Reading on a phone: mark (home) · title and time left · Sobre mí · Aa. The nav used to
      step aside here, when it was two items competing with the title; one short pill fits,

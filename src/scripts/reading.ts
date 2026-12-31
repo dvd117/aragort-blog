@@ -7,7 +7,8 @@
  *   you anything (static under reduced motion);
  * - the progress line along the header's bottom edge: the same three bands, uncovered
  *   left to right. Its notches are the chapters, and on a phone they are the dock --
- *   tap one to go there, press or hover to open its number and title;
+ *   tap one to go there, and while it is pressed, focused, hovered or scrubbed its number
+ *   and title stand in the header where the post's title was;
  * - the header mark: the static site logo, independent of reading; the time left and the
  *   progress line beside and below it answer where you are;
  * - every top-level block of the prose is given the band of the third of the text it
@@ -16,6 +17,7 @@
  *   band of the block it starts at, so the flag stays on the drawing and off the page;
  * - at the end: the rail completes with one short pulse, and "Sigue leyendo" appears.
  */
+import { spread } from '../lib/spread';
 import { reduced } from './motion';
 
 export function mountReading(root: HTMLElement, opts: { minutes: number }): () => void {
@@ -152,14 +154,38 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
   const chapterNode = (m: number) => Math.min(railNodes.length - 1, Math.round(m * railNodes.length));
   const vb = rail?.viewBox.baseVal;
   const nodeAt = (i: number) => ({ y: (railBase[i]?.[1] ?? 0) / (vb?.height || 1) });
+  // Each number stands at its node's height, unless two chapters begin so close that one would
+  // cover the other: then they are set 44px apart, a finger's target each. The first keeps
+  // clear of the header, which would hide the title it opens.
+  let numberTops: number[] = [];
+  const placeNumbers = () => {
+    const box = root.querySelector<HTMLElement>('.rail');
+    const wanted = marks_.map((m) => nodeAt(chapterNode(m)).y);
+    const h = box?.offsetHeight ?? 0;
+    const roof = h ? (siteHeader?.offsetHeight ?? 0) + 26 - (parseFloat(getComputedStyle(box!).top) || 0) : 0;
+    numberTops = h ? spread(wanted.map((y) => y * h), Math.max(0, roof), h, 44).map((y) => y / h) : wanted;
+    tocLinks.forEach((a, i) => { a.parentElement!.style.top = `${((numberTops[i] ?? 0) * 100).toFixed(2)}%`; });
+  };
+  // A browser can repeat a pointer's last position when the page moves under it. Only a new
+  // position is the reader's hand.
+  let lastPoint = '';
+  const moved = (e: Event) => {
+    const { clientX, clientY } = e as PointerEvent;
+    const point = `${clientX},${clientY}`;
+    const is = point !== lastPoint;
+    lastPoint = point;
+    return is;
+  };
   let ticks: HTMLElement[] = [];
   let host: HTMLElement | null = null;
   let openTimer = 0;
+  let clearPreview = () => {};
   if (heads.length >= 3 && siteHeader) {
     // The chapters on the progress line. On a phone this is the rail's dock: each notch
-    // is a link to its chapter with a 40px tap target around it, and a press or a hover
-    // opens its number and title under the line. On desktop the rail carries the dock, so
-    // the host is made inert and hidden by global.css; the same chapters are not duplicated.
+    // is a link to its chapter with a 40px tap target around it, and while one is being
+    // reached for, the header's title slot says which chapter it is. On desktop the rail
+    // carries the dock, so the host is made inert and hidden by global.css; the same
+    // chapters are not duplicated.
     host = document.createElement('nav');
     const mountedHost = host;
     mountedHost.className = 'ticks';
@@ -176,32 +202,56 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
       a.href = `#${h.id}`;
       const notch = document.createElement('i');
       notch.setAttribute('aria-hidden', 'true');
-      const tt = document.createElement('span');
-      tt.className = 'tt';
-      const num = document.createElement('b');
-      num.textContent = String(i + 1).padStart(2, '0');
-      num.setAttribute('aria-hidden', 'true');
-      const ttl = document.createElement('span');
-      ttl.textContent = h.textContent ?? '';
-      tt.append(num, ttl);
-      a.append(notch, tt);
+      const name = document.createElement('span');
+      name.className = 'visually-hidden';
+      name.textContent = h.textContent ?? '';
+      a.append(notch, name);
       return mountedHost.appendChild(a);
     });
     siteHeader.append(mountedHost);
 
-    // A tap has no hover to show the label with, so the one you pressed opens for a
-    // moment on the way to its chapter.
-    on(mountedHost, 'pointerdown', (e: Event) => {
-      const t = (e.target as Element).closest<HTMLElement>('.tick');
-      if (!t) return;
-      ticks.forEach((x) => x.classList.remove('is-open'));
-      t.classList.add('is-open');
-      clearTimeout(openTimer);
-      openTimer = window.setTimeout(() => t.classList.remove('is-open'), 1000);
-    });
-
     const dockMq = matchMedia('(min-width: 1000px)');
-    const syncDock = () => { mountedHost.inert = dockMq.matches && tocLinks.length > 0; };
+    // The chapter being reached for, in the header where the post's title was, with the
+    // minutes still under it. It never lies on the text, so it may stay as long as the
+    // reader holds it. The last input used wins: Tab clears what a pointer left behind, and
+    // the pointer takes over again when it moves.
+    const cap = siteHeader.querySelector<HTMLElement>('[data-cap]');
+    let scrubTick: HTMLElement | null = null;
+    let openTick: HTMLElement | null = null;
+    let focusTick: HTMLElement | null = null;
+    let hoverTick: HTMLElement | null = null;
+    const preview = () => {
+      const i = mountedHost.inert ? -1 : ticks.indexOf((scrubTick ?? openTick ?? hoverTick ?? focusTick)!);
+      siteHeader.classList.toggle('previewing', i >= 0 && !!cap);
+      if (i < 0 || !cap) return;
+      cap.querySelector('b')!.textContent = String(i + 1).padStart(2, '0');
+      cap.querySelector('span')!.textContent = heads[i]!.textContent;
+      cap.dataset.band = ticks[i]!.dataset.band;
+    };
+    const press = (t: HTMLElement | null) => {
+      clearTimeout(openTimer);
+      openTick?.classList.remove('is-open');
+      openTick = t;
+      t?.classList.add('is-open');
+      preview();
+    };
+    clearPreview = () => siteHeader.classList.remove('previewing');
+    on(mountedHost, 'focusin', (e: Event) => {
+      const t = (e.target as Element).closest<HTMLElement>('.tick');
+      focusTick = t?.matches(':focus-visible') ? t : null;
+      if (focusTick) { hoverTick = null; hideScrubTick(); press(null); }
+      preview();
+    });
+    on(mountedHost, 'focusout', () => { focusTick = null; preview(); });
+    // A finger keeps "hovering" the last thing it touched, so only a mouse counts.
+    on(mountedHost, 'pointermove', (e: Event) => {
+      if ((e as PointerEvent).pointerType !== 'mouse' || pointerId !== null || !moved(e)) return;
+      hoverTick = (e.target as Element).closest<HTMLElement>('.tick');
+      if (openTick && hoverTick && hoverTick !== openTick) press(null);
+      preview();
+    });
+    on(mountedHost, 'pointerleave', () => { hoverTick = null; preview(); });
+    const syncDock = () => { mountedHost.inert = dockMq.matches && tocLinks.length > 0; preview(); };
     on(dockMq, 'change', syncDock);
     syncDock();
 
@@ -210,10 +260,10 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     let dragging = false;
     let pressTick: HTMLElement | null = null;
     let suppressClickTick: HTMLElement | null = null;
-    let scrubTick: HTMLElement | null = null;
     const hideScrubTick = () => {
       scrubTick?.classList.remove('is-scrubbing');
       scrubTick = null;
+      preview();
     };
     const showScrubTick = (p: number) => {
       const current = Math.max(0, marks_.filter((m) => m <= p + 0.001).length - 1);
@@ -222,6 +272,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
         hideScrubTick();
         scrubTick = next;
         scrubTick?.classList.add('is-scrubbing');
+        preview();
       }
     };
     const scrubTo = (clientX: number) => {
@@ -257,16 +308,13 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
       startX = pointer.clientX;
       dragging = false;
       surface.setPointerCapture(pointerId);
-      if (!tick) e.preventDefault();
+      if (tick) press(tick); else e.preventDefault();
     });
     on(mountedHost, 'pointermove', (e: Event) => {
       const pointer = e as PointerEvent;
       if (pointerId !== pointer.pointerId) return;
       if (!dragging && Math.abs(pointer.clientX - startX) < 6) return;
-      if (!dragging && pressTick) {
-        pressTick.classList.remove('is-open');
-        clearTimeout(openTimer);
-      }
+      if (!dragging && pressTick) press(null);
       dragging = true;
       e.preventDefault();
       scrubTo(pointer.clientX);
@@ -277,6 +325,8 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
       if (e.type === 'pointerup' && dragging) suppressClickTick = pressTick;
       pointerId = null;
       if (dragging) hideScrubTick();
+      // A tap is over before it can be read: the name stays a moment, on the way there.
+      else if (openTick) openTimer = window.setTimeout(() => press(null), 1000);
       dragging = false;
       pressTick = null;
     };
@@ -294,23 +344,6 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
         t.style.left = `${(m * 100).toFixed(2)}%`;
         t.hidden = m < 0.02;
       });
-      // Near either end a centred label would hang off the screen; those anchor to the
-      // gutter they are nearest instead. Measured, not a fixed fraction of the bar: a
-      // long chapter title runs off from further in than a short one does, and a fixed
-      // threshold let a label poke past the edge and gave the page a sideways scroll.
-      const vw = document.documentElement.clientWidth;
-      const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 16;
-      ticks.forEach((t) => {
-        const tt = t.querySelector<HTMLElement>('.tt');
-        if (t.hidden || !tt) return;
-        const r = t.getBoundingClientRect();
-        const w = tt.offsetWidth;
-        // Where a centred label would start, and where it is allowed to start.
-        const want = r.left + r.width / 2 - w / 2;
-        const min = gutter;
-        const max = Math.max(gutter, vw - gutter - w);
-        t.style.setProperty('--tt-shift', `${Math.round(Math.min(Math.max(want, min), max) - want)}px`);
-      });
       // A heading is a block like any other, so bandBlocks has already given it its
       // band; the rail's dock and the header's notches take the same one, and the
       // chapter reads in one colour from the number in the margin to the notch up top.
@@ -319,7 +352,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
         ticks[i]!.dataset.band = band;
         tocLinks[i]?.setAttribute('data-band', band);
       });
-      tocLinks.forEach((a, i) => { (a.parentElement as HTMLElement).style.top = `${(nodeAt(chapterNode(marks_[i]!)).y * 100).toFixed(2)}%`; });
+      placeNumbers();
       update();
     };
     relayout = place;
@@ -334,9 +367,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     const current = marks_.filter((m) => m <= p + 0.001).length - 1;
     tocLinks.forEach((a, i) => { a.classList.toggle('now', i === current); if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
     if (dot && rail) {
-      const n = nodeAt(chapterNode(marks_[Math.max(0, current)]!));
-      dot.style.left = `${(rail.getBoundingClientRect().width + 6).toFixed(1)}px`; // the dock's edge, at the node's height
-      dot.style.top = `${(n.y * 100).toFixed(2)}%`;
+      dot.style.top = `${((numberTops[Math.max(0, current)] ?? 0) * 100).toFixed(2)}%`;
       dot.hidden = current < 0;
     }
     return n ? `${n}/${marks_.length} · ` : '';
@@ -351,20 +382,31 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
       site.classList.toggle('reading', !e!.isIntersecting && e!.boundingClientRect.top < 0));
     titleObserver.observe(h1);
   }
-  // Dock magnification: labels near the pointer grow, like the macOS dock.
+  // The rail names one chapter at a time: the one nearest the pointer or the one the
+  // keyboard is on, whichever was used last. The rest keep their numbers, and nothing reaches the prose.
   const dock = root.querySelector<HTMLElement>('.rail');
-  if (dock && tocLinks.length) {
-    const items = tocLinks.map((a) => a.parentElement as HTMLElement);
-    on(dock, 'pointermove', (e: Event) => {
-      if (reduced()) return;
-      const pointer = e as PointerEvent;
-      for (const li of items) {
-        const r = li.getBoundingClientRect();
-        const d = Math.abs(pointer.clientY - (r.top + r.height / 2));
-        li.style.setProperty('--s', (1 + 0.35 * Math.max(0, 1 - d / 110)).toFixed(3));
-      }
+  const items = tocLinks.map((a) => a.parentElement as HTMLElement);
+  let near: HTMLElement | null = null;
+  let focused: HTMLElement | null = null;
+  const name = () => items.forEach((li) => li.classList.toggle('is-open', li === (near ?? focused)));
+  if (dock && items.length) {
+    const point = (e: Event) => {
+      if (!moved(e) && e.type === 'pointermove') return;
+      const y = (e as PointerEvent).clientY;
+      const away = (li: HTMLElement) => { const r = li.getBoundingClientRect(); return Math.abs(y - r.top - r.height / 2); };
+      near = items.reduce((a, b) => (away(b) < away(a) ? b : a));
+      name();
+    };
+    on(dock, 'pointermove', point);
+    on(dock, 'pointerdown', point);
+    on(dock, 'pointerleave', () => { near = null; name(); });
+    on(dock, 'focusin', (e: Event) => {
+      const a = e.target as HTMLElement;
+      focused = a.matches(':focus-visible') ? a.closest('li') : null;
+      if (focused) near = null;
+      name();
     });
-    on(dock, 'pointerleave', () => items.forEach((li) => li.style.removeProperty('--s')));
+    on(dock, 'focusout', () => { focused = null; name(); });
   }
   document.fonts?.ready.then(() => { if (!disposed) relayout(); });
   raf(() => relayout()); // first layout read after first paint, not during load
@@ -375,6 +417,7 @@ export function mountReading(root: HTMLElement, opts: { minutes: number }): () =
     for (const id of frames.splice(0)) cancelAnimationFrame(id);
     for (const id of pulseTimers.splice(0)) clearTimeout(id);
     clearTimeout(openTimer);
+    clearPreview();
     titleObserver?.disconnect();
     host?.remove();
     dot?.remove();

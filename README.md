@@ -53,7 +53,7 @@ A post is **v1 when published**. Each commit to its file **after the filename da
 
 ### Sharing, quoting and paper
 
-"Este texto", after the last line, offers Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each button is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
+"Este texto", after the last line, offers "Guardar el original (.md)", which downloads the served `.md` under its repo file name: a plain link without JS, and with it the same bytes from the source text in the page, so it works offline (`offerOriginal` in `src/scripts/share.ts`). Under it, Compartir (the device's own sheet), Copiar enlace, Guardar en PDF (the browser's print dialog) and the Markdown. Each of these buttons is in the HTML, hidden, and `src/scripts/share.ts` shows the ones the browser can do. Selecting at least three words of a post offers to copy them with a link that opens on them: a [text fragment](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments), built in `src/lib/quote.ts`, which a browser without support simply ignores. The print styles live at the end of `global.css` (paper colours, page numbers) and `post.css`.
 
 ### A hue per post
 
@@ -196,6 +196,7 @@ npm run build && node scripts/csp.mjs dist csp.caddy && cat csp.caddy
 | Light | Link text on highlighter band (`fg` on `band .38`) | 12.90 | 4.5 |
 | Light | Link text on hover band (`fg` on `band .60`) | 11.03 | 4.5 |
 | Light | Net nodes, focus ring, progress (UI) (`focus` on `bg`) | 3.16 | 3 |
+| Light | Edge of a control (`ctl` on `bg` / `panel` / `up`) | 3.52 / 3.22 / 3.77 | 3 |
 | Light | Pressed toggle label (`bg` on `fg`) | 16.61 | 4.5 |
 | Dark | Body text (reading) (`fg-read` on `bg`) | 13.09 | 4.5 |
 | Dark | Titles (`fg` on `bg`) | 17.31 | 4.5 |
@@ -206,6 +207,9 @@ npm run build && node scripts/csp.mjs dist csp.caddy && cat csp.caddy
 | Dark | Link text on highlighter band (`fg` on `band .28`) | 10.75 | 4.5 |
 | Dark | Link text on hover band (`fg` on `band .45`) | 6.69 | 4.5 |
 | Dark | Net nodes, focus ring, progress (UI) (`focus` on `bg`) | 9.75 | 3 |
+| Dark | Edge of a control (`ctl` on `bg` / `panel` / `up`) | 3.69 / 3.32 / 3.16 | 3 |
+| Sepia | Same | 3.54 / 3.17 / 3.86 | 3 |
+| Alto contraste | Same | 7.46 / 6.55 / 7.46 | 3 |
 | Light | Muted text at the brightest point of the wall behind a net (`fg-2` on `wall`) | 6.28 | 4.5 |
 | Dark | Same | 4.69 | 4.5 |
 | Sepia | Same | 6.22 | 4.5 |

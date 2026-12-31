@@ -9,13 +9,14 @@
  */
 import Base from '../../layouts/Base.astro';
 import Net from '../../components/Net.astro';
+import ToStart from '../../components/ToStart.astro';
 import '../../styles/post.css';
 import '../../styles/lector.css';
 
 export const getStaticPaths = () =>
   process.env.ARAGORT_LECTOR ? [{ params: { path: undefined } }] : [];
 ---
-<Base title="Lector" description="Lee tus propios archivos Markdown." progress noindex>
+<Base title="Lector" description="Lee tus propios archivos Markdown." progress noindex toStart={false}>
   <div class="lector wrap">
     <section class="lector-hero" data-lector-empty>
       <div class="lector-hero-main">
@@ -66,6 +67,7 @@ export const getStaticPaths = () =>
           <p class="file"><button type="button" class="copy" data-copy><span aria-live="polite">Copiar</span></button></p>
           <pre data-lector-source></pre>
         </div>
+        <ToStart />
       </div>
     </article>
   </div>

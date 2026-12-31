@@ -22,7 +22,8 @@
   --fg: #ece9e1;
   --fg-read: #cfccc4;
   --fg-2: #9ea3aa;
-  --rule: #24272c;
+  --rule: #24272c;                /* what only divides */
+  --ctl: #64676b;                 /* the edge of what can be pressed: 3:1 against both of its sides */
   --net: #ece9e1;
   --net-alpha: .5;
   --track-alpha: .269;
@@ -61,7 +62,7 @@
 }
 /* Light ("Claro", or nothing saved on a light OS): bright off-white, graphite net. */
 :root[data-theme="light"] {
-  --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
+  --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3; --ctl: #808388;
   --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
   --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
   --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
@@ -69,7 +70,7 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3;
+    --bg: #f7f6f2; --panel: #eeece6; --fg: #15171a; --fg-read: #15171a; --fg-2: #5a5f66; --rule: #dcdad3; --ctl: #808388;
     --net: #15171a; --net-alpha: .55; --track-alpha: .312; --focus: #b8801b; --link: #8b6114;
     --mark: rgba(226, 166, 56, .38); --mark-hover: rgba(226, 166, 56, .6);
     --wall: #fdfcfb; --cast: #26221a; --cast-a: .21; --up: #fffefb; --edge: #ffffff; --near: rgba(38, 34, 26, .13); --far: rgba(38, 34, 26, .27);
@@ -78,7 +79,7 @@
 }
 /* Sepia: warm paper, brown ink. */
 :root[data-theme="sepia"] {
-  --bg: #f3ead6; --panel: #e9dec5; --fg: #33291d; --fg-read: #33291d; --fg-2: #6a5943; --rule: #d6c8a8;
+  --bg: #f3ead6; --panel: #e9dec5; --fg: #33291d; --fg-read: #33291d; --fg-2: #6a5943; --rule: #d6c8a8; --ctl: #887963;
   --net: #33291d; --net-alpha: .55; --track-alpha: .349; --focus: #af7a19; --link: #805a13;
   --mark: rgba(226, 166, 56, .34); --mark-hover: rgba(226, 166, 56, .55);
   --wall: #fbf6e7; --cast: #4a3212; --cast-a: .22; --up: #fbf4e4; --edge: #fffaf0; --near: rgba(74, 50, 18, .15); --far: rgba(74, 50, 18, .32);
@@ -87,7 +88,7 @@
 /* Alto contraste: black and white, AAA body text, solid 2px link underlines, no highlight
    band and no depth: what floats is told by its border. */
 :root[data-theme="contrast"] {
-  --bg: #000000; --panel: #141414; --fg: #ffffff; --fg-read: #ffffff; --fg-2: #d0d0d0; --rule: #9a9a9a;
+  --bg: #000000; --panel: #141414; --fg: #ffffff; --fg-read: #ffffff; --fg-2: #d0d0d0; --rule: #9a9a9a; --ctl: #9a9a9a;
   --net: #ffffff; --net-alpha: .85; --track-alpha: .245; --focus: #ffc233; --link: #ffd166;
   --mark: transparent; --mark-hover: rgba(255, 209, 102, .28); --underline: 2px;
   --wall: transparent; --cast-a: 0; --up: #000000; --edge: transparent; --near: transparent; --far: transparent;
@@ -287,15 +288,26 @@ a { color: inherit; }
 :root[data-motion="reduce"]::view-transition-old(*),
 :root[data-motion="reduce"]::view-transition-new(*) { animation: none !important; }
 
-/* Back to top: small, bottom-right, above the content, out of the reading column's way. */
-.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
+/* Back to the start: an arrow that floats only where the margin beside the content holds its
+   44px and a 16px gap on either side: 1160px of content + 2 × 76px, and the 17px a classic
+   scrollbar can take from them without the media query knowing = 1329px. Narrower, it lay
+   on the words, so there it is a link in the flow (ToStart.astro), on pages long enough to
+   need one (totop.ts). Without JS there is no arrow and the link is always there. */
+.to-top { position: fixed; z-index: 25; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ctl); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 600 1.125rem/1 var(--ui); cursor: pointer; }
 .to-top:hover { border-color: var(--fg-2); }
 .to-top[hidden] { display: none; }
+@media (max-width: 1328.98px) { .to-top { display: none; } }
+.to-start { display: inline-block; justify-self: start; font: 500 .9375rem/44px var(--ui); color: var(--hue); text-decoration: underline 1px color-mix(in srgb, var(--hue) 45%, transparent); text-underline-offset: .2em; }
+.to-start:hover { text-decoration-color: var(--hue); text-decoration-thickness: 2px; }
+.to-start-row { margin-block: 0; }
+.js:not(.long-page) .to-start { display: none; }
+@media (min-width: 1329px) { .js .to-start { display: none; } }
 main:focus { outline: none; }
 
 /* The chapters on the header's progress line (built by reading.ts). On a phone this is
-   the rail's dock: each notch is a tap target that takes you to its chapter, and a press
-   or a hover opens the number and the title under the line. On desktop the rail already
+   the rail's dock: each notch is a tap target that takes you to its chapter, and while it is
+   pressed, focused, hovered or scrubbed the header says which one it is, in the title's place
+   (Header.astro), so nothing opens over the text. On desktop the rail already
    carries the dock, so the inert host is hidden and the progress bar stays clear. */
 .site .ticks { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; z-index: 2; }
 /* The phone-only scrub target straddles the header edge. Chapter links sit above it, while
@@ -306,27 +318,15 @@ main:focus { outline: none; }
 .site .tick i { position: absolute; left: 50%; top: 1px; width: 2px; height: 8px; margin-left: -1px; background: var(--fg-2); border-radius: 1px; transform: scaleY(1); transform-origin: top center; transition: background-color var(--dur-ui) var(--ease), transform var(--dur-ui) var(--ease); }
 .site .tick.past i { background: var(--hue-ui); }
 .site .tick[hidden] { display: none; }
-/* The label: number and title, under the line, in the panel's chrome so it reads as a
-   thing that opened rather than as text lying on the page. */
-.site .tick .tt { position: absolute; top: 15px; left: calc(50% + var(--tt-shift, 0px)); transform: translateX(-50%) translateY(-4px); display: flex; align-items: baseline; gap: .4rem; max-width: min(17rem, calc(100vw - 2 * var(--gutter))); padding: .4rem .65rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--up); box-shadow: inset 0 1px 0 var(--edge), var(--lift); color: var(--fg); font: 500 .8125rem/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
-.site .tick[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
-.site .tick[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
-.site .tick[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }
-.site .tick .tt b { flex: none; font: 600 .75rem/1.2 var(--mono); color: var(--hue); }
-.site .tick:focus-visible .tt, .site .tick.is-open .tt, .site .tick.is-scrubbing .tt { opacity: 1; transform: translateX(-50%) translateY(0); }
+.site :is(.tick, .doc-cap)[data-band="0"] { --hue: var(--h-amarillo); --hue-ui: var(--hu-amarillo); }
+.site :is(.tick, .doc-cap)[data-band="1"] { --hue: var(--h-azul); --hue-ui: var(--hu-azul); }
+.site :is(.tick, .doc-cap)[data-band="2"] { --hue: var(--h-rojo); --hue-ui: var(--hu-rojo); }
 .site .tick:focus-visible i, .site .tick.is-open i, .site .tick.is-scrubbing i { background: var(--hue-ui); transform: scaleY(1.375); }
 /* A touch screen keeps :hover on the last notch pressed -- and on the captured notch for a
-   whole drag -- so hover opens a label only where a pointer can actually hover. */
+   whole drag -- so hover counts only where a pointer can actually hover. */
 @media (hover: hover) {
-  .site .tick:hover .tt { opacity: 1; transform: translateX(-50%) translateY(0); }
   .site .tick:hover i { background: var(--hue-ui); transform: scaleY(1.375); }
 }
-/* A label near either edge would hang off the screen if it stayed centred. reading.ts
-   measures it and sets --tt-shift: the pixels needed to pull it back inside the gutter,
-   0 for every label that already fits. It moves `left`, which has no transition: in the
-   transform it eased in, and the page scrolled sideways until it arrived. Anchoring to the tick instead of to the viewport
-   was the old bug -- `left: var(--gutter)` is relative to the tick, so it only landed on
-   the screen gutter for a tick that was already at the edge. */
 @media (max-width: 999.98px) {
   .site .tick { touch-action: none; }
 }
@@ -344,5 +344,5 @@ main:focus { outline: none; }
     --wall: transparent; --cast-a: 0; --up: #ffffff; --edge: transparent; --near: transparent; --far: transparent;
     color-scheme: light;
   }
-  .site, .site-foot, .skip, .to-top, dialog, .ext-arrow { display: none !important; }
+  .site, .site-foot, .skip, .to-top, .to-start, dialog, .ext-arrow { display: none !important; }
 }

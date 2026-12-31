@@ -33,13 +33,13 @@
 .lector textarea {
   width: 100%; min-height: 12rem; padding: .7rem .9rem; resize: vertical;
   font: 400 .9375rem/1.5 var(--mono); color: var(--fg);
-  background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r);
+  background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--r);
   transition: border-color var(--dur-ui) var(--ease);
 }
 .lector textarea:hover { border-color: var(--fg-2); }
 .lector textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--hue-ui); }
 .lector .go { margin: .75rem 0 0; }
-.lector .go button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; transition: border-color var(--dur-ui) var(--ease); }
+.lector .go button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--r); cursor: pointer; transition: border-color var(--dur-ui) var(--ease); }
 .lector .go button:hover { border-color: var(--fg-2); }
 .lector .pick { display: inline-flex; margin: .75rem 0 0; }
 .lector .pick label { color: var(--fg-2); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }

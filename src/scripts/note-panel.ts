@@ -53,7 +53,14 @@ export function noteList(notes: Note[]): HTMLElement {
     li.append(back, body);
     ol.append(li);
   }
-  list.append(el('summary', 'sec-k', `Notas (${notes.length})`), ol);
+  // The same way back as at the end of the page (ToStart.astro); totop.ts answers both.
+  const up = el('a', 'to-start');
+  up.href = '#contenido';
+  up.dataset.toStart = '';
+  const arrow = el('span', '', '↑');
+  arrow.setAttribute('aria-hidden', 'true');
+  up.append(arrow, ' Volver al principio');
+  list.append(el('summary', 'sec-k', `Notas (${notes.length})`), ol, up);
   return list;
 }
 

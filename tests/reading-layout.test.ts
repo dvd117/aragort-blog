@@ -27,9 +27,9 @@ it('hides the header notches on desktop, where the rail carries progress', () =>
   expect(globalCss).toMatch(/@media \(min-width: 1000px\) \{\s*\.site \.ticks \{ display: none; \}/);
 });
 
-it('opens a notch label on hover only where the pointer can hover', () => {
+it('lights a notch on hover only where the pointer can hover', () => {
   expect(globalCss).not.toMatch(/(^|,\s*)\.site \.tick:hover/m);
-  expect(globalCss).toMatch(/@media \(hover: hover\) \{\s*\.site \.tick:hover \.tt/);
+  expect(globalCss).toMatch(/@media \(hover: hover\) \{\s*\.site \.tick:hover i/);
 });
 
 it('recomputes chapter placement when a selected font finishes loading', () => {

@@ -5,10 +5,11 @@ import Base from '../../layouts/Base.astro';
 import Net from '../../components/Net.astro';
 import Mail from '../../components/Mail.astro';
 import Signature from '../../components/Signature.astro';
+import ToStart from '../../components/ToStart.astro';
 import { getPosts, type Post } from '../../lib/collection';
 import { formatDateEs } from '../../lib/posts';
 import { postVersion, versionLine } from '../../lib/versions';
-import { servedMarkdown } from '../../lib/raw';
+import { servedMarkdown, sizeLabel } from '../../lib/raw';
 import { LICENCE } from '../../lib/licence';
 import { article } from '../../lib/schema';
 import '../../styles/post.css';
@@ -33,8 +34,9 @@ const history = postVersion(post.file, post.date);
 const version = versionLine(history);
 const source = await servedMarkdown(post.file, post.date.slice(0, 4));
 const filename = `${post.id}.md`;
+const bytes = Buffer.byteLength(source);
 ---
-<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title} schema={article(post, history?.edited ?? null)}>
+<Base title={post.title} description={post.description} current="escritos" type="article" ogImage={`/og/${post.slug}.png`} hue={post.hue} minutes={post.minutes} postTitle={post.title} toStart={false} schema={article(post, history?.edited ?? null)}>
   <article class="wrap post" data-slug={post.slug} data-minutes={post.minutes} data-has-rail-toc={chapters.length >= 3 ? '' : undefined}>
     <header class="post-head">
       <a class="back" href="/">← Escritos</a>
@@ -82,12 +84,19 @@ const filename = `${post.id}.md`;
            the notes (note-panel.ts), this text, who writes it, what to read next. -->
       <section class="post-end end-sec" aria-labelledby="end-k">
         <h2 class="sec-k" id="end-k">Este texto</h2>
+        <!-- The file itself: a download without JS too, and with JS one that needs no signal. -->
+        <div class="keep">
+          <a class="original" href={`/escritos/${post.slug}.md`} download={filename} data-bytes={bytes} aria-describedby="original-file">Guardar el original (.md)</a>
+          <span class="file-name" id="original-file">{filename} <span>· {sizeLabel(bytes)}</span></span>
+        </div>
         <!-- Shown by share.ts where the browser can do each one. -->
         <button type="button" class="act" data-act="share" hidden>Compartir</button>
         <button type="button" class="act" data-act="link" data-done="Enlace copiado" hidden><span aria-live="polite">Copiar enlace</span></button>
         <button type="button" class="act" data-act="pdf" hidden>Guardar en PDF</button>
-        <a href={`/escritos/${post.slug}.md`} data-view="md">Ver en Markdown</a>
-        {version && <p>{version}</p>}
+        <div class="edition">
+          <a href={`/escritos/${post.slug}.md`} data-view="md">Ver en Markdown</a>
+          {version && <p>{version}</p>}
+        </div>
       </section>
       <Signature>
         <p class="who-mail"><Mail label="Escríbeme" /></p>
@@ -97,6 +106,7 @@ const filename = `${post.id}.md`;
         {next && <p class="next"><a href={`/escritos/${next.slug}/`}>{next.title}</a></p>}
         <p><a href="/">Todos los escritos</a></p>
       </section>
+      <ToStart />
     </div>
     <p class="on-paper">David Aragort, {post.date.slice(0, 4)}. {LICENCE.name}. {new URL(`/escritos/${post.slug}/`, Astro.site).href}</p>
     <section class="voz" data-voz aria-label="Lectura en voz alta" hidden>
@@ -130,7 +140,7 @@ const filename = `${post.id}.md`;
 </script>
 
 <script>
-  import { copyFrom, initShare } from '../../scripts/share';
+  import { copyFrom, initShare, offerOriginal } from '../../scripts/share';
   initShare(document.querySelector<HTMLElement>('.post')!);
 
   /* Ver en Markdown: the real source, in place. It is asked for at the end of the text, so the
@@ -155,6 +165,8 @@ const filename = `${post.id}.md`;
   const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
   const text = document.querySelector<HTMLElement>('.source pre')?.textContent ?? '';
   copy?.addEventListener('click', () => { void copyFrom(copy, text); });
+  const original = document.querySelector<HTMLAnchorElement>('.original');
+  if (original) offerOriginal(original, text);
 </script>
 
 <script>

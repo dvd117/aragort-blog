@@ -16,31 +16,32 @@
   .post-head .listen { min-height: 36px; padding: 0 .9rem; }
   .post-head h1 { max-width: 15ch; } /* a long title in four lines, not five */
   .post-grid { grid-template-columns: 150px minmax(0, 1fr); column-gap: 4.5rem; }
-  .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .onward { grid-column: 2; }
-  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 5; height: min(78vh, 780px); } /* the drawing's own height: taller, it would float away from the chapter numbers */
+  .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .onward, .post-grid > .to-start { grid-column: 2; }
+  .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 6; height: min(78vh, 740px); } /* taller, the net would grow into the chapter numbers */
   .rail-net { height: 100%; }
   .rail .net { height: 100%; width: auto; max-width: 150px; }
-  /* The chapters sit beside the net, each at the height where it begins (set by reading.ts). */
-  /* The dock: at rest the chapter numbers sit beside their nodes, with a dot beside the
-     current chapter's node. Hover or focus the rail and each number opens into a pill with
-     its title; the ones near the pointer grow. */
-  .rail-dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0; border-radius: 50%; background: var(--hue-ui); pointer-events: none; transition: top var(--dur-draw) var(--ease); }
-  .rail-toc { position: absolute; top: 0; left: calc(100% - 14px); width: 17rem; height: 100%; z-index: 5; pointer-events: none; }
+  /* The chapters sit beside the net, each number at the height where its chapter begins, with a
+     dot beside the current one (reading.ts places both). One title opens at a time, the one
+     nearest the pointer or with the keyboard on it: over the net, right-aligned against its
+     number, so it never reaches the prose. */
+  .rail-dot { position: absolute; left: calc(100% - 10px); width: 5px; height: 5px; margin: -2.5px 0 0; border-radius: 50%; background: var(--hue-ui); pointer-events: none; transition: top var(--dur-draw) var(--ease); }
+  .rail-toc { position: absolute; top: 0; left: 0; width: calc(100% + 26px); height: 100%; z-index: 5; pointer-events: none; }
   .rail-toc ol { list-style: none; margin: 0; padding: 0; }
-  .rail-toc li { position: absolute; left: 0; transform: translateY(-50%) scale(var(--s, 1)); transform-origin: left center; transition: transform var(--dur-ui) var(--ease); }
-  .rail-toc a { display: flex; align-items: baseline; max-width: 16rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: var(--r); background: transparent; font: 500 .875rem/1.25 var(--ui); color: var(--fg-2); text-decoration: none; pointer-events: auto; transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
-  .rail-toc .num { flex: none; font: 600 .75rem/1 var(--mono); color: var(--fg-2); transition: color var(--dur-ui) var(--ease); }
-  .rail-toc a.now .num { color: var(--hue); }
-  .rail-toc .ttl { display: block; max-width: 0; margin-left: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: max-width var(--dur-draw) var(--ease), margin-left var(--dur-draw) var(--ease), opacity var(--dur-draw) var(--ease); }
-  .rail:hover .rail-toc a, .rail:focus-within .rail-toc a { background: var(--panel); border-color: var(--rule); }
-  .rail:hover .rail-toc .ttl, .rail:focus-within .rail-toc .ttl { max-width: 13rem; margin-left: .55rem; opacity: 1; }
-  .rail:hover .rail-toc .num, .rail:focus-within .rail-toc .num { color: var(--hue); }
-  .rail-toc li:nth-child(2) .ttl { transition-delay: 30ms; } .rail-toc li:nth-child(3) .ttl { transition-delay: 60ms; } .rail-toc li:nth-child(n+4) .ttl { transition-delay: 90ms; }
-  .rail-toc a:hover, .rail-toc a:focus-visible { color: var(--fg); border-color: var(--fg-2); }
-  .rail-toc a.now { color: var(--fg); }
-  .rail:hover .rail-toc a.now, .rail:focus-within .rail-toc a.now { border-color: var(--hue-ui); }
-  .post[data-has-rail-toc] .toc { display: none; }
+  .rail-toc li { position: absolute; right: 0; transform: translateY(-50%); }
+  .rail-toc a { position: relative; display: flex; flex-direction: row-reverse; align-items: baseline; gap: .55rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: var(--r); font: 500 .875rem/1.25 var(--ui); color: var(--fg-2); text-decoration: none; pointer-events: auto; }
+  .rail-toc a::after { content: ""; position: absolute; inset: calc(50% - 22px) 0 calc(50% - 22px) -6px; } /* the finger's target */
+  .rail-toc .num { flex: none; font: 600 .75rem/1 var(--mono); }
+  .rail-toc a.now .num, .rail-toc .is-open .num { color: var(--hue); }
+  /* At rest the title is only for a screen reader: the link is never just a number. */
+  .rail-toc .ttl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rail-toc .is-open { z-index: 1; }
+  .rail-toc .is-open a { background: var(--up); border-color: var(--hue-ui); color: var(--fg); }
+  .rail-toc .is-open .ttl { position: static; width: max-content; height: auto; max-width: 8rem; clip-path: none; white-space: normal; overflow-wrap: anywhere; text-align: right; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; animation: ttl-in var(--dur-ui) var(--ease); }
+  /* Without JS nothing places the numbers, so the list under the title stays. */
+  html:not(.js) .rail-toc { display: none; }
+  .js .post[data-has-rail-toc] .toc { display: none; }
 }
+@keyframes ttl-in { from { opacity: 0; } }
 
 /* Long-form in Geist: 18px on a phone (line-height 1.65 from the family tokens), 20px on
    desktop, about 63 characters per line, paragraphs well apart. */
@@ -85,14 +86,25 @@
 .post-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: .9375rem; }
 .post-end > :is(.sec-k, p) { flex: 0 0 100%; }
 .post-end .sec-k { margin-bottom: .25rem; }
+/* The one main action here: the file the text was written in, with its name and its size. */
+.post-end .keep { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .5rem 0 .75rem; }
+.post-end a.original { min-height: 52px; padding: 0 1.25rem; border-radius: var(--r); background: var(--fg); color: var(--bg); font: 600 1rem/1 var(--ui); text-decoration: none; }
+.post-end a.original:hover { opacity: .88; }
+.post-end a.original:focus-visible { border-radius: var(--r); }
+.file-name { font: 400 .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.file-name span { white-space: nowrap; }
+/* Looking at the source belongs with which edition it is. */
+.edition { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 .on-paper { display: none; }
 /* The one invitation among them: the next title, in the size of a title. */
 .end-sec .next a { display: inline; font: var(--display-weight) clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem)/1.05 var(--display); letter-spacing: var(--title-tracking); color: var(--fg); text-decoration: none; }
 .end-sec .next a:hover { text-decoration: underline 2px var(--hue); }
 .end-sec .next + p { margin-top: .75rem; }
+.post-grid > .to-start { margin-top: 1rem; }
+.refs > .to-start { margin-top: .5rem; }
 .onward.pending { opacity: 0; transform: translateY(6px); transition: opacity var(--dur-draw) var(--ease), transform var(--dur-draw) var(--ease); }
 .onward.pending.show { opacity: 1; transform: none; }
-.view { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r); padding: 2px; margin-top: 2rem; background: var(--panel); }
+.view { display: inline-flex; border: 1px solid var(--ctl); border-radius: var(--r); padding: 2px; margin-top: 2rem; background: var(--panel); }
 .view { display: none; }
 .js .view { display: inline-flex; }
 .view button { font: 500 .875rem/1 var(--mono); color: var(--fg-2); background: none; border: 0; border-radius: var(--r-in); padding: .55rem .75rem; cursor: pointer; }
@@ -105,7 +117,7 @@
 .source .file a { min-width: 0; overflow-wrap: anywhere; }
 /* Copiar: an icon that turns into a check, with its word; the hue marks the done state. */
 .source .back { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; scroll-margin-top: 90px; }
-.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: var(--r); padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
+.source .copy { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: 500 .875rem/1 var(--ui); color: var(--fg); background: var(--bg); border: 1px solid var(--ctl); border-radius: var(--r); padding: 0 1rem 0 .85rem; cursor: pointer; transition: border-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease); }
 .source .copy:hover { border-color: var(--fg-2); }
 .source .copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .source .copy .i-done { display: none; }
@@ -186,7 +198,7 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 .nota-head { position: sticky; top: 0; display: flex; align-items: center; gap: .5rem; padding: .75rem 0; background: var(--bg); }
 .nota-n { margin: 0 auto 0 0; font: 600 .9375rem/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 .nota-n:focus { outline: none; }
-.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
+.nota-head button { min-width: 44px; min-height: 44px; padding: 0 .9rem; font: 500 .9375rem/1 var(--ui); color: var(--fg); background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--r); cursor: pointer; }
 .nota-head .nota-step { padding: 0; font-size: 1.4rem; }
 .nota-head button[aria-disabled="true"] { color: var(--fg-2); opacity: .5; cursor: default; }
 .nota-body { font: 400 1.0625rem/1.55 var(--ui); color: var(--fg-read); max-width: var(--measure); overflow-wrap: anywhere; }
@@ -245,8 +257,8 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 /* Under the title: Escuchar and Capítulos share a row. The chapters are one <details> over
    the whole row with its summary in the right half, so the open list takes the full width. */
 .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; margin: 1rem 0 0; max-width: 40rem; }
-.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--rule); border-radius: var(--r); cursor: pointer; }
-.listen:hover, .toc summary:hover { border-color: var(--fg-2); }
+.listen, .toc summary { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: 0 1rem; font: 600 .9375rem/1 var(--ui); color: var(--fg); background: none; border: 1px solid var(--ctl); border-radius: var(--r); cursor: pointer; }
+.listen:hover, .toc summary:hover { border-color: var(--fg); }
 .listen { display: none; grid-area: 1 / 1; align-self: start; position: relative; z-index: 1; }
 .js .listen { display: flex; }
 .listen svg { width: 13px; height: 13px; fill: currentColor; }
@@ -302,9 +314,6 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 .net-hr circle.on[data-band="1"] { fill: var(--hu-azul); }
 
 @media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) { .post-head { padding-top: 1.5rem; padding-bottom: 1.5rem; } .post-head h1 { font-size: clamp(2.2rem, 13vh, 4rem); max-width: 18ch; } }
-/* Reduced motion: the dock simply appears, no slide and no magnification. */
-@media (prefers-reduced-motion: reduce) { .rail-toc li, .rail-toc a, .rail-toc .ttl, .rail-toc .num, .rail-dot { transition: none; } }
-:root[data-motion="reduce"] .rail-toc li, :root[data-motion="reduce"] .rail-toc a, :root[data-motion="reduce"] .rail-toc .ttl, :root[data-motion="reduce"] .rail-toc .num, :root[data-motion="reduce"] .rail-dot { transition: none; }
 
 /* On paper, and in a PDF: the title, the text and its notes. The notes are the list at the
    end (share.ts opens it), so the ones among the paragraphs go; without JS those stay. */

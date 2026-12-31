@@ -12,6 +12,9 @@ export async function servedMarkdown(file: string, year: string): Promise<string
   return source + licenceFooter(source, year);
 }
 
+/** How big a file is, for a person: whole kB, never zero. */
+export const sizeLabel = (bytes: number): string => `${Math.max(1, Math.round(bytes / 1000))}\u00a0kB`;
+
 export async function rawMarkdown(file: string, year: string): Promise<Response> {
   const bytes = await readFile(file);
   const tail = Buffer.from(licenceFooter(bytes.toString('utf8'), year), 'utf8');

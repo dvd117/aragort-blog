@@ -16,6 +16,7 @@ colors:
   bone-read: "#cfccc4"
   slate: "#9ea3aa"
   night-rule: "#24272c"
+  night-control: "#64676b"
   focus: "#e2a638"
   # Light ("Claro")
   paper: "#f7f6f2"
@@ -23,6 +24,7 @@ colors:
   graphite: "#15171a"
   graphite-2: "#5a5f66"
   paper-rule: "#dcdad3"
+  paper-control: "#808388"
   focus-light: "#b8801b"
   amarillo-text-light: "#8b6114"
   # Sepia
@@ -31,6 +33,7 @@ colors:
   sepia-ink: "#33291d"
   sepia-ink-2: "#6a5943"
   sepia-rule: "#d6c8a8"
+  sepia-control: "#887963"
   amarillo-text-sepia: "#805a13"
   # Alto contraste
   black: "#000000"
@@ -38,6 +41,7 @@ colors:
   white: "#ffffff"
   silver: "#d0d0d0"
   contrast-rule: "#9a9a9a"
+  contrast-control: "#9a9a9a"
   amarillo-contrast: "#ffd166"
   # Post hues: the flag's three, dark values (light/sepia/contrast values in README)
   amarillo: "#e2a638"
@@ -303,15 +307,24 @@ decoration that means nothing.
   entry's grid, so the phone list is unchanged.
 - **Post:** a single column on a phone, with a progress hairline and a closed "En este
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
-  the current one in the hue with a dot beside its node; hovering or focusing the rail opens
-  a dock: each number grows into a pill with its title, the ones near the pointer magnified. From 1100px, footnotes
-  move into a 14rem margin column; below that a tap on the number opens the note at the
+  the current one in the hue with a dot beside it. **One title opens at a time**: the chapter
+  nearest the pointer or the one the keyboard is on, whichever was used last. It opens over the net, right-aligned
+  against its number, in two lines at most, and the other numbers stay where they were, in
+  sight and clickable. It used to open them all at once, magnified, and that covered 157px of
+  the prose: the way to find your place hid the place. What is lost is seeing every title
+  together, which the list under the title on a phone and the headings themselves still give.
+  Two chapters that begin close together have their numbers set 44px apart, so none covers
+  another. Without JS the rail has no numbers and "Capítulos" stays under the title.
+  On a phone and a tablet the chapters are the notches on the header's line, and while one is
+  pressed, focused or scrubbed **its number and title stand in the header, where the post's
+  title was**, with the minutes still under them. Nothing floats over the text.
+  From 1100px, footnotes move into a 14rem margin column; below that a tap on the number opens the note at the
   bottom. A note number never opens the line it sits on. After the text, a closed "Notas (n)"
   lists them all. The Markdown view has "Copiar" beside the file link.
   **The text starts on the first screen:** above it stand only the date and minutes, the
   title, one row with "Escuchar" and "Capítulos" (on desktop "Escuchar" sits beside the
-  date and the rail carries the chapters) and "Las tres ideas". "Ver en Markdown" and the last edition,
-  said in words, come after the last line.
+  date and the rail carries the chapters) and "Las tres ideas". The original file, "Ver en Markdown" and the last
+  edition, said in words, come after the last line.
 - **Página no encontrada:** the landing with its line cut. The wire leaves the net and ends in
   a loose, open node; a new line starts at "Puedes seguir por aquí" and runs, at full
   strength, through a station per post. The loose wire is drawn in the net's own units.
@@ -351,10 +364,24 @@ decoration that means nothing.
   sentence and the way through to "Sobre mí". No mark: the header and footer carry it. The
   landing says the same at its first station.
 - **The end of a post:** one section per thing, and each says what it is. "Notas", "Este
-  texto" (Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
+  texto" (the original file, Compartir, Copiar enlace, Guardar en PDF, Markdown, last edition), "Quién escribe" (with "Escríbeme") and "Sigue leyendo"
   share one frame: a rule, a mono label, the same width and air. Nothing is mixed: a new
   item goes in the section it belongs to or gets its own. Only "Sigue leyendo" speaks up,
   with the next title at title size.
+- **The original file:** "Guardar el original (.md)" is the one solid button of "Este texto",
+  because it is what the site preaches: the reader keeps the same file David edits, licence
+  line included. Its real name and size stand beside it, so what lands on the device is no
+  surprise. Sharing, the link and the PDF are quiet links under it, and "Ver en Markdown", which
+  is for looking and not for keeping, goes beside the last edition. The file is made from the
+  source text already in the page, so it works with no signal; without JS it is a plain link.
+- **Back to the start:** the arrow floats only where the margin beside the content holds its
+  44px and 16px on either side without touching a word: from 1329px, which
+  leaves room for a classic scrollbar of up to 17px. Narrower, it lay on the
+  line being read, so there "↑ Volver al principio" is part of the page instead, where going
+  back is wanted: at the end of the open notes and at the end of the page. Every page has one
+  or the other as soon as it is 2.5 screens long, which today means the posts, the landing and,
+  on a phone held sideways, Sobre mí. Without JS the link is always there. Both take the focus
+  to the start. The cost is that from the middle of a text on a phone the way up is a swipe.
 - **Citar:** selecting three words or more of the text offers "Copiar cita" (and "Compartir
   cita" where the browser shares): the words, the author, the title and a link that opens on
   them, marked in the hue. The bar is the player's: beside the words with a mouse, at the
@@ -383,7 +410,7 @@ in front of something, so only they have depth:
    filter, so a modest phone keeps its 30fps. Where the net runs behind the title (phones) or
    is small (the card, the Sobre mí panel), the shadow is at 60%.
 2. **What floats over the page**: Ajustes, a note, the player, the quote bar, "Sigue donde
-   quedaste", the way back to the top, a chapter's label, and Sobre mí when it opens beside a
+   quedaste", the arrow back to the top, and Sobre mí when it opens beside a
    text. Each has the raised surface `--up`, a lit upper edge `--edge` (the dark bars skip
    both) and the shadow `--lift`. A sheet on the bottom edge of a phone uses `--lift-up`,
    which is short so the line above it stays readable.
@@ -403,9 +430,16 @@ One corner per kind of thing, as tokens in `global.css`: `--r` (10px) for a cont
 box, `--r-in` (7px) for a control inside another, `--r-bar` (14px) for a bar that floats
 over the text, `--r-sheet` (16px) for a sheet and the business card. Circles are only for
 circles (the way back to the top, stations, theme swatches). The header's controls share
-one skin: panel, rule, muted words that turn to ink. A section's label is always the same
+one skin: panel, edge, muted words that turn to ink. A section's label is always the same
 mono line (`.sec-k`), whatever page it is on. Links are the page's hue with a faint
 underline; an address is a button that reads as one.
+
+**Two inks for lines.** `--ctl` is the edge of what can be pressed or typed in, and is at
+least 3:1 against both of its sides in every theme: the page, a panel and what floats.
+`--rule` is for lines that only divide or frame, and stays faint. They used to be one grey,
+so a button looked like a section break (1.4 to 1 on black) and could be missed. Only the
+ink tells them apart: widths, corners and shapes are the same, or the header would turn into
+a row of boxes. A new control takes `--ctl`; the line inside a group of options is a divider.
 
 ## Motion
 
