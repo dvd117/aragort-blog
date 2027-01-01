@@ -12,7 +12,7 @@ it('keeps Leer as a plain text link with no spur markup or styles', () => {
 });
 
 it('uses the post hue and the same subtle underline as the signature link', () => {
-  expect(css).toMatch(/\.more\s*\{[^}]*display:\s*inline-block[^}]*min-height:\s*44px[^}]*color:\s*var\(--hue\)[^}]*text-decoration:\s*underline 1px color-mix\(in srgb, var\(--hue\) 45%, transparent\)[^}]*text-underline-offset:\s*\.2em/);
+  expect(css).toMatch(/\.more\s*\{[^}]*display:\s*inline-flex[^}]*min-height:\s*44px[^}]*color:\s*var\(--hue\)[^}]*text-decoration:\s*underline 1px color-mix\(in srgb, var\(--hue\) 45%, transparent\)[^}]*text-underline-offset:\s*\.2em/);
   expect(css).toMatch(/\.more:hover,\s*\.more:focus-visible\s*\{[^}]*text-decoration-color:\s*var\(--hue\)[^}]*text-decoration-thickness:\s*2px/);
   expect(globalCss).toMatch(/\.who a\s*\{[^}]*text-decoration:\s*underline 1px color-mix\(in srgb, var\(--hue\) 45%, transparent\)[^}]*text-underline-offset:\s*\.2em/);
 });

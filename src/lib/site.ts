@@ -1,5 +1,5 @@
 /** Site-wide copy used in more than one place (page and OG card). Written by David. */
-export const LEDE = 'Escribo sobre el país que creo que podemos ser. A veces con propuestas, a veces con lo que aprendí haciendo.';
+export const LEDE = 'Escribo sobre lo que pienso, lo que descubro, lo que aprendo haciendo y el país que creo que podemos ser.';
 
 /**
  * "Quién escribe", under the wordmark that ends every page (Signature.astro). It no longer

@@ -35,7 +35,8 @@ const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
       <!-- The first station: who is speaking, before what he says. -->
       <section class="entry intro" aria-labelledby="who-k">
         <h2 class="sec-k" id="who-k"><span class="node" aria-hidden="true"></span>Quién escribe</h2>
-        <p><b>David Aragort.</b> {WHO} <a href="/sobre-mi/">Sobre mí</a></p>
+        <a href="/sobre-mi/">Sobre mí</a>
+        <p><b>David Aragort.</b> {WHO}</p>
       </section>
       {posts.length === 0 ? (
         <p class="empty">Todavía no hay escritos publicados.</p>
@@ -49,8 +50,8 @@ const regions = new Map(routeTable(nets.hero, oldest.map((p) => p.slug))
                   {p.description && <p class="ex">{p.description}</p>}
                 </div>
                 <div class="rhs">
-                  {p.resumen && <ul class="teaser">{p.resumen.map((r) => <li>{r}</li>)}</ul>}
                   <a class="more" href={`/escritos/${p.slug}/`}>Leer · {p.minutes} min</a>
+                  {p.resumen && <ul class="teaser">{p.resumen.map((r) => <li>{r}</li>)}</ul>}
                 </div>
                 {p.draft && <span class="tag">borrador</span>}
               </li>
