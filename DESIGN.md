@@ -255,7 +255,8 @@ decoration that means nothing.
 - **Geist** carries everything: display, UI and body. **Geist Mono** is for the source
   view, footnote numbers and chapter numbers. Italic is never synthesized.
 - **Display** is set huge and tight: weight 700, tracking −.055em, leading .92. Page
-  titles (Escritos, Sobre mí, the post title, the featured post) use it.
+  titles (Escritos, Sobre mí, the post title, the featured post) use it. A post title is at
+  most 88px, whatever its length; on a phone one over 40 characters is set at 10vw, not 11vw.
 - **Titles** (index entries, chapters) are weight 620, tracking −.035em.
 - **Chapter numbers** (`01`…) are generated, not written, in the hue and Geist Mono. On
   desktop they hang in the gap beside the text; on a phone they sit above the heading on a
@@ -271,15 +272,16 @@ decoration that means nothing.
 - **Layout by shape, not width.** Short landscape (height ≤ 500px) gets a compact
   two-column composition: title left, net contained right, never bleeding past the list.
 - **Header:** 58px with a 42px mark on desktop, 56px with a 38px mark on a phone. Reading a
-  post on a phone: mark · title and time left · Sobre mí · Aa. The nav is one short pill
+  post on a phone: mark · title and time left · Sobre mí · Aa. The time left waits until the
+  page's own title has gone: until then the minutes are beside the date. The nav is one short pill
   now, so it stays while reading -- it is the only way to "Sobre mí" from a post.
 - **Landing, phone:** the net bleeds off the right edge behind the title; a 1px wire leaves
   its exit node and runs into the 2px track down the left gutter, drawn
   as a transit diagram: every segment horizontal, vertical or 45°, every bend one radius
-  (16px; 24px from 900px), and no horizontal run shorter than four radii. Each date hangs from it on a 14px station (18px from 900px): a
+  (6px; 10px from 900px: the net has no curves, so the wire only softens its corners), and no horizontal run shorter than four radii. Each date hangs from it on a 14px station (18px from 900px): a
   page-colour disc, neutral ring and persistent dot in the post's hue, centered on the date
   line. The static rail and stations remain without JS. The first station is
-  "Quién escribe": the name and one sentence, with the way to "Sobre mí", so a first visit
+  "Quién escribe": the name and one sentence, with the way to "Sobre mí" on the label's line, so a first visit
   knows who is speaking before the first title. It is an open ring in `--fg`, and its link is
   `--fg` too: down the thread the hues are the posts', so amarillo, azul, rojo starts at the
   first post. The track ends at the last visible post's station, over a horizontal terminal bar that
@@ -304,13 +306,13 @@ decoration that means nothing.
   "Leer · N min" on the right (5fr) behind a 1px `--rule`, with 5.5rem between posts.
   "Leer" is a plain post-hue link with a 1px 45% hue underline that becomes full hue and
   2px on hover or focus. It has no spur. Below 900px the two groups are transparent to the
-  entry's grid, so the phone list is unchanged.
+  entry's grid, and "Leer" comes right after the description, before the three ideas.
 - **Post:** a single column on a phone, with a progress hairline and a closed "En este
   texto". From 1000px, a 150px sticky rail. At rest the chapter numbers sit beside their nodes,
   the current one in the hue with a dot beside it. **One title opens at a time**: the chapter
   nearest the pointer or the one the keyboard is on, whichever was used last. It opens over the net, right-aligned
   against its number, in two lines at most, and the other numbers stay where they were, in
-  sight and clickable. It used to open them all at once, magnified, and that covered 157px of
+  sight and clickable. Its number takes the hue only if it is the current one. It used to open them all at once, magnified, and that covered 157px of
   the prose: the way to find your place hid the place. What is lost is seeing every title
   together, which the list under the title on a phone and the headings themselves still give.
   Two chapters that begin close together have their numbers set 44px apart, so none covers

@@ -6,7 +6,7 @@ const head = page.slice(page.indexOf('<header class="post-head">'), page.indexOf
 const end = page.slice(page.indexOf('<section class="post-end'), page.indexOf('<section class="voz"'));
 
 it('keeps the version and the Markdown view out of the way of the first line', () => {
-  expect(head).toContain('<h1>');
+  expect(head).toContain('<h1 ');
   expect(head).toContain('class="encorto"');
   expect(head).not.toMatch(/\{version|data-view|class="view"/);
 });

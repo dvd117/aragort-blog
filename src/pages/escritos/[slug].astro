@@ -46,7 +46,7 @@ const bytes = Buffer.byteLength(source);
         {post.draft && <span> · borrador</span>}
         <span class="on-paper"> · David Aragort</span>
       </p>
-      <h1>{post.title}</h1>
+      <h1 class:list={{ long: post.title.length > 40 }}>{post.title}</h1>
       <div class="acts">
         <button type="button" class="listen" data-escuchar><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>Escuchar</button>
         {chapters.length >= 3 && (

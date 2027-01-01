@@ -26,7 +26,7 @@ const { current, minutes, postTitle, progress } = Astro.props;
         <!-- The chapter being reached for on the line below (reading.ts). -->
         <span class="doc-cap" data-cap><b></b> <span></span></span>
         {postTitle && <span class="doc-title">{postTitle}</span>}
-        <span class="left" data-left>{minutes ? `quedan ${minutes} min` : ''}</span>
+        <span class:list={['left', { waits: minutes }]} data-left>{minutes ? `quedan ${minutes} min` : ''}</span>
       </span>
     )}
     <nav aria-label="Principal">
@@ -72,6 +72,9 @@ const { current, minutes, postTitle, progress } = Astro.props;
   .site.previewing .doc-cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 .8125rem/1.15 var(--ui); color: var(--fg); }
   .doc-cap b { margin-right: .1rem; font: 600 .75rem/1 var(--mono); color: var(--hue); }
   .left { font: 500 .8125rem/1 var(--ui); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* At the top of a post the minutes stand beside the date; here they wait until the title
+     has gone. Without JS they never come, instead of giving a count that never moves. */
+  .site:not(.reading, .previewing) .left.waits { visibility: hidden; }
   .site.reading .left { font-size: .75rem; }
   /* The post's Formato/Markdown toggle, with one segment: a pill on a panel that raises
      while "Sobre mí" is open or is the page you are on. "Escritos" is gone from here --
