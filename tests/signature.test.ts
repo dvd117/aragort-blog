@@ -16,7 +16,7 @@ it('signs every page without a mark: the header and footer carry it', () => {
 it('says who writes at the first station of the landing, and at the end of every post', () => {
   const intro = landing.slice(landing.indexOf('<section class="entry intro"'), landing.indexOf('posts.length === 0'));
   expect(intro).toMatch(/<h2 class="sec-k" id="who-k"><span class="node"/);
-  expect(intro).toMatch(/\{WHO\} <a href="\/sobre-mi\/">Sobre mí<\/a>/);
+  expect(intro).toMatch(/<a href="\/sobre-mi\/">Sobre mí<\/a>\s*<p><b>David Aragort\.<\/b> \{WHO\}<\/p>/);
   expect(landing).not.toContain('<Signature');
   expect(post).toContain('<Signature>');
 });

@@ -101,3 +101,40 @@ it('gives depth to the nets that are objects, and to no other', () => {
   expect(uses('src/components/Lost.astro')).toEqual([true]);
   expect(uses('src/components/AboutContent.astro')).toEqual([true, true]);
 });
+
+it('arrives gently: the push grows, and swings as far as a single blow did', async () => {
+  const { initNetLive } = await import('../src/scripts/netlive');
+  const hero = document.querySelector('svg[data-respond]')!;
+  initNetLive();
+  const off = () => Math.max(...nets.hero.nodes.map(([x, y], i) => Math.hypot(at(hero, i)[0]! - x, at(hero, i)[1]! - y)));
+  const seen: number[] = [];
+  while (frames.length && seen.length < 300) { frames.splice(0).forEach((f) => f((clock += 34))); seen.push(off()); }
+  expect(seen[0]).toBeLessThan(0.5);
+  expect(Math.max(...seen)).toBeCloseTo(14.8, 0);
+});
+
+it('gives way to a quick tap, even one lifted before the next frame, and not to a drag', async () => {
+  const { initNetLive } = await import('../src/scripts/netlive');
+  const hero = document.querySelector('svg[data-respond]')!;
+  Object.defineProperty(hero, 'getScreenCTM', { configurable: true, value: () => ({ a: 1, inverse: () => null }) });
+  vi.stubGlobal('DOMPoint', class { constructor(public x: number, public y: number) {} matrixTransform() { return this; } });
+  initNetLive();
+  settle();
+  const [x, y] = nets.hero.nodes[14]!;
+  const touch = (type: string, clientX: number) => {
+    const e = new Event(type);
+    Object.assign(e, { pointerType: 'touch', pointerId: 1, clientX, clientY: y + 20 });
+    dispatchEvent(e);
+  };
+  const swing = () => {
+    let most = 0;
+    for (let n = 0; frames.length && n < 300; n++) { frames.splice(0).forEach((f) => f((clock += 34))); most = Math.max(most, Math.hypot(at(hero, 14)[0]! - x, at(hero, 14)[1]! - y)); }
+    expect(frames).toHaveLength(0);
+    return most;
+  };
+  touch('pointerdown', x); touch('pointerup', x);
+  const tapped = swing();
+  touch('pointerdown', x); touch('pointermove', x + 30); touch('pointerup', x + 30);
+  expect(tapped).toBeGreaterThan(1);
+  expect(swing()).toBeLessThan(0.2);
+});

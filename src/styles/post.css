@@ -2,7 +2,9 @@
    The version and the Markdown view wait at the end (.post-end). */
 .post-head { padding-top: 1rem; padding-bottom: 1.75rem; }
 .post-head .meta { font-size: .9375rem; color: var(--fg-2); margin: 0; }
-.post-head h1 { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(2.6rem, 11vw, 6.5rem); line-height: var(--display-leading); letter-spacing: var(--display-tracking); margin: 1.25rem 0 0; max-width: 11ch; }
+.post-head h1 { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(2.6rem, 11vw, 4.5rem); line-height: var(--display-leading); letter-spacing: var(--display-tracking); margin: 1.25rem 0 0; max-width: 11ch; }
+/* On a phone a long title gives up a little size for a line less; a short one keeps its weight. */
+@media (max-width: 599px) { .post-head h1:where(.long) { max-width: none; font-size: max(2.1rem, 10vw); line-height: .96; text-wrap: balance; } }
 
 .post-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
 .rail { display: none; }
@@ -14,7 +16,7 @@
   .post-head > .meta { grid-area: 2 / 1; }
   .post-head > .acts { grid-area: 2 / 2; display: block; margin: 0 0 0 1.25rem; }
   .post-head .listen { min-height: 36px; padding: 0 .9rem; }
-  .post-head h1 { max-width: 15ch; } /* a long title in four lines, not five */
+  .post-head h1 { max-width: none; font-size: clamp(4.5rem, 6.2vw, 5.5rem); line-height: .96; text-wrap: balance; } /* one size for every length */
   .post-grid { grid-template-columns: 150px minmax(0, 1fr); column-gap: 4.5rem; }
   .post-grid > .prose, .post-grid > .refs, .post-grid > .source, .post-grid > .post-end, .post-grid > .who, .post-grid > .onward, .post-grid > .to-start { grid-column: 2; }
   .rail { display: block; position: sticky; top: 10vh; align-self: start; grid-column: 1; grid-row: 1 / span 6; height: min(78vh, 740px); } /* taller, the net would grow into the chapter numbers */
@@ -31,7 +33,7 @@
   .rail-toc a { position: relative; display: flex; flex-direction: row-reverse; align-items: baseline; gap: .55rem; padding: .4rem .7rem; border: 1px solid transparent; border-radius: var(--r); font: 500 .875rem/1.25 var(--ui); color: var(--fg-2); text-decoration: none; pointer-events: auto; }
   .rail-toc a::after { content: ""; position: absolute; inset: calc(50% - 22px) 0 calc(50% - 22px) -6px; } /* the finger's target */
   .rail-toc .num { flex: none; font: 600 .75rem/1 var(--mono); }
-  .rail-toc a.now .num, .rail-toc .is-open .num { color: var(--hue); }
+  .rail-toc a.now .num { color: var(--hue); } /* only where you are; the open one has its border */
   /* At rest the title is only for a screen reader: the link is never just a number. */
   .rail-toc .ttl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rail-toc .is-open { z-index: 1; }
@@ -293,6 +295,9 @@ body:has(.voz:not([hidden])) :is(.to-top, .resume, .cita) { bottom: calc(80px + 
 @media (min-width: 1000px) {
   .prose > h2::before { position: absolute; right: calc(100% + 1rem); top: .5em; margin: 0; padding: 0; border: 0; }
 }
+/* In the grid that holds the notes, margins add up instead of collapsing: take off the
+   paragraph's, so a chapter starts as far down as it does without the margin column. */
+@media (min-width: 1100px) { .prose > h2 { margin-top: calc(2.2em - 1.35em / 1.45); } }
 .prose > h2:first-child { margin-top: .4em; }
 /* > quote: a pull quote, large, in the post's hue. */
 .prose blockquote { margin: 1.6em 0 1.8em; padding: 0; border: 0; font-family: var(--display); font-weight: var(--title-weight); letter-spacing: var(--title-tracking); font-size: 1.55em; line-height: 1.15; color: var(--hue); }
