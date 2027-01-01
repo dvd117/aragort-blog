@@ -72,7 +72,7 @@ export async function drawOgImage(title: string, subtitle?: string) {
     el('img', { width: 160, height: 120 }, undefined, { src: mark, width: 160, height: 120 }),
     el('div', { display: 'flex', flexDirection: 'column', gap: 28 }, [
       el('div', { display: 'flex', fontFamily: 'Geist', fontWeight: 700, fontSize: size, lineHeight: 0.98, letterSpacing: '-0.045em', maxWidth: 1040 }, title),
-      ...(subtitle ? [el('div', { display: 'flex', fontFamily: 'Geist', fontWeight: 400, fontSize: 40, lineHeight: 1.3, color: DARK.muted, maxWidth: 940 }, subtitle)] : []),
+      ...(subtitle ? [el('div', { display: 'flex', fontFamily: 'Geist', fontWeight: 400, fontSize: 40, lineHeight: 1.3, color: DARK.muted, maxWidth: 940, textWrap: 'balance' }, subtitle)] : []),
     ]),
     el('div', { display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist', fontWeight: 700, fontSize: 30, color: DARK.muted }, [
       el('span', {}, title === 'David Aragort' ? '' : 'David Aragort'), // no name twice on the landing card
