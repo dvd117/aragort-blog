@@ -16,6 +16,8 @@ interface Live {
   svg: SVGSVGElement; m: Mesh; r: number; pinned: Set<number>; drawn: [number, number][];
   circles: SVGCircleElement[]; lines: SVGLineElement[]; shadow: SVGPathElement[];
   pos: V3[]; vel: V3[]; yaw: number; pitch: number; visible: boolean; met: boolean;
+  /** Frames of the arriving push already given; PUSH when there is none left. */
+  pushed: number;
 }
 
 const FRAME = 1000 / 30;
@@ -23,11 +25,16 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const TURN = rad(16);          // toward a text at the net's edge; less for one near its middle
 const LEAN = rad(7), NOD = rad(3); // the cursor
 const PASS = rad(6);           // scrolling past, on a phone
+const PUSH = 8;                // frames the arriving push grows over, so the sway has no jolt
+const TAP = 5;                 // frames a quick tap holds, or lifting the finger at once moves nothing
+const TAP_MS = 200, TAP_SLOP = 8; // longer than this, or further in px, and it is not a tap
 const REACH = 40;              // px around the net where a hand counts as on it
 
 const nets: Live[] = [];
 const facing = new Map<Element, number>();
 let hand: { x: number; y: number } | null = null;
+/** The finger that is down, or a tap still being held for it (`up`). */
+let press: { id: number; x: number; y: number; at: number; frames: number; up: boolean } | null = null;
 let passing = 0;
 let scheduled = false, last = 0;
 
@@ -41,7 +48,7 @@ function register(svg: SVGSVGElement): Live {
   const n: Live = {
     svg, m, r: Number(svg.dataset.respond), pinned: new Set(pinned), drawn, circles, lines,
     shadow: [...svg.querySelectorAll<SVGPathElement>('.cast path')],
-    pos: m.rest.map((p) => [...p]), vel: m.rest.map(() => [0, 0, 0]), yaw: 0, pitch: 0, visible: false, met: false,
+    pos: m.rest.map((p) => [...p]), vel: m.rest.map(() => [0, 0, 0]), yaw: 0, pitch: 0, visible: false, met: false, pushed: PUSH,
   };
   nets.push(n);
   return n;
@@ -69,7 +76,7 @@ const view = (n: Live) => n.pos.map((p) => project(n.m, p, n.yaw, n.pitch));
 
 /** Back to the drawing itself. */
 function still(n: Live): void {
-  n.pos = n.m.rest.map((p) => [...p]); n.vel = n.m.rest.map(() => [0, 0, 0]); n.yaw = n.pitch = 0;
+  n.pos = n.m.rest.map((p) => [...p]); n.vel = n.m.rest.map(() => [0, 0, 0]); n.yaw = n.pitch = 0; n.pushed = PUSH;
   draw(n, view(n));
 }
 
@@ -92,10 +99,15 @@ function advance(n: Live): boolean {
     yaw = (on.x / n.m.w - 0.5) * 2 * LEAN;
     pitch = -(on.y / n.m.h - 0.5) * 2 * NOD;
   }
+  if (n.pushed < PUSH) {
+    // Together the eight swing it as far as one blow of 3.5 and -9 would.
+    const k = ++n.pushed / 34.6;
+    n.m.rest.forEach(([, y], i) => { const low = (y / n.m.h + 0.5) * n.m.u * k; n.vel[i]![0] += 3.5 * low; n.vel[i]![2] -= 9 * low; });
+  }
   const turn = (yaw - n.yaw) * 0.075, nod = (pitch - n.pitch) * 0.06;
   n.yaw += turn; n.pitch += nod;
   step(n.m, n.pos, n.vel, turn, on && { ...on, seen: view(n) });
-  const moving = Math.abs(turn) + Math.abs(nod) > 1e-4 || n.vel.some((v) => Math.hypot(...v) > 0.04 * n.m.u);
+  const moving = n.pushed < PUSH || Math.abs(turn) + Math.abs(nod) > 1e-4 || n.vel.some((v) => Math.hypot(...v) > 0.04 * n.m.u);
   if (!moving) {
     n.yaw = yaw; n.pitch = pitch;
     if (!on) { n.pos = n.m.rest.map((p) => [...p]); n.vel = n.m.rest.map(() => [0, 0, 0]); }
@@ -113,7 +125,8 @@ function frame(now: number): void {
   last = now;
   let moving = false;
   for (const n of nets) if (n.visible && advance(n)) moving = true;
-  if (moving) wake();
+  if (press && ++press.frames >= TAP && press.up) { press = hand = null; moving = true; }
+  if (moving || press?.up) wake();
 }
 
 /** Turn a net so that one of its nodes comes toward the reader; null lets it hang straight. */
@@ -132,17 +145,27 @@ export function initNetLive(): void {
       n.visible = e.isIntersecting;
       if (!n.visible || n.met) continue;
       n.met = true;
-      if (!reduced()) n.vel = n.m.rest.map(([, y]) => { const low = (y / n.m.h + 0.5) * n.m.u; return [3.5 * low, 0, -9 * low]; });
+      if (!reduced()) n.pushed = 0;
     }
     wake();
   });
   svgs.forEach((svg) => io.observe(register(svg).svg));
 
   const hold = (e: PointerEvent) => { hand = { x: e.clientX, y: e.clientY }; wake(); };
-  const drop = () => { if (hand) { hand = null; wake(); } };
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || hand) hold(e); }, { passive: true });
-  addEventListener('pointerdown', hold, { passive: true });
-  addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') drop(); }, { passive: true });
+  const drop = () => { press = null; if (hand) { hand = null; wake(); } };
+  addEventListener('pointermove', (e) => {
+    // A finger that travels is scrolling, not tapping.
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP) press.at = -Infinity;
+    if (e.pointerType === 'mouse' || (hand && !press?.up)) hold(e);
+  }, { passive: true });
+  addEventListener('pointerdown', (e) => {
+    press = e.pointerType === 'mouse' ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, frames: 0, up: false };
+    hold(e);
+  }, { passive: true });
+  addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') return;
+    if (press && !reduced() && press.frames < TAP && e.timeStamp - press.at <= TAP_MS) { press.up = true; wake(); } else drop();
+  }, { passive: true });
   addEventListener('pointercancel', drop, { passive: true });
   document.documentElement.addEventListener('mouseleave', drop);
 
@@ -152,5 +175,5 @@ export function initNetLive(): void {
     wake();
   }, { passive: true });
   document.addEventListener('visibilitychange', wake);
-  document.addEventListener('ajustes:change', () => { if (reduced()) nets.forEach(still); else wake(); });
+  document.addEventListener('ajustes:change', () => { if (reduced()) { drop(); nets.forEach(still); } else wake(); });
 }

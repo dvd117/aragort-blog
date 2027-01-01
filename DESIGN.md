@@ -458,12 +458,12 @@ or Ajustes' "Reducir movimiento".
   never waits for the network, and works with no signal. A page that is not on the device
   then says so, in the shape of the 404.
 - Each page's net stays on its own page.
-- **The net hangs still, and every movement has a cause.** On arrival, one short sway that
-  settles in about two seconds. On a text (hover or focus on desktop, reaching it on a
+- **The net hangs still, and every movement has a cause.** On arrival, one short sway: the push
+  grows over eight frames, so it starts without a jolt, and settles in about three seconds. On a text (hover or focus on desktop, reaching it on a
   phone), the net turns up to 16° so that text's part of it comes forward; a node near the
   middle turns it less. Under the cursor it turns up to 7° and the wires give way, each
   pulling the ones it is joined to, because wire bends at its joints and does not stretch.
-  On a phone a finger pushes it and scrolling passes over it (6°). Then it comes to rest
+  On a phone a finger pushes it (a quick tap holds for five frames, so it is felt) and scrolling passes over it (6°). Then it comes to rest
   and the loop stops.
 - **Depth is thickness, light is meaning.** A near wire is drawn thicker (0.6 to 1.9px) and
   a near node larger; a wire's brightness only ever says "this is the part of the text you are
